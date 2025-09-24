@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+import * as cdk from 'aws-cdk-lib';
+import { ProductsApiStack } from '../lib/aws-backend-stack';
+
+const app = new cdk.App();
+new ProductsApiStack(app, 'ProductsBackendStack', {
+  env: {
+    region: 'eu-west-1'
+  },
+});

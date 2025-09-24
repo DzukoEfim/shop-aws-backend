@@ -1,0 +1,1 @@
+export { ProductsApiGateway } from './products-api-gateway';
