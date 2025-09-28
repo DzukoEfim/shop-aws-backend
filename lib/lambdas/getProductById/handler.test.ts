@@ -8,7 +8,7 @@ afterAll(() => {
 });
 
 jest.mock('../../products/data', () => ({
-  mockData: [
+  products: [
     { id: 'p1', title: 'One' },
     { id: 'p2', title: 'Two' },
   ],

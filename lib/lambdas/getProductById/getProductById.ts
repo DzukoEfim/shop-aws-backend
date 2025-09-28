@@ -17,6 +17,21 @@ export class GetProductByIdLambda extends Construct {
       timeout: cdk.Duration.seconds(5),
       handler: 'handler.main',
       code: lambda.Code.fromAsset(assetPath),
+      environment: {
+        PRODUCTS_TABLE: 'products',
+        STOCK_TABLE: 'stock',
+        REGION: 'eu-west-1',
+      }
     });
+
+    this.fn.addToRolePolicy(new cdk.aws_iam.PolicyStatement({
+      actions: [
+        'dynamodb:Query',
+      ],
+      resources: [
+        `arn:aws:dynamodb:eu-west-1:${cdk.Aws.ACCOUNT_ID}:table/products`,
+        `arn:aws:dynamodb:eu-west-1:${cdk.Aws.ACCOUNT_ID}:table/stock`
+      ],
+    }));
   }
 }
