@@ -3,3 +3,4 @@ export class ProductError   extends Error { constructor(msg: string){ super(`Pro
 export class DBError extends Error { constructor(msg: string){ super(`DBError: ${msg}`); } };
 export class TransactionCanceledException extends Error { constructor(msg: string){ super(`TransactionCanceledException: ${msg}`); } };
 export class ConditionalCheckFailedException extends Error { constructor(msg: string){ super(`ConditionalCheckFailedException: ${msg}`); } };
+export class ImportProductsFileError extends Error { constructor(msg: string){ super(`ImportProductsFileError: ${msg}`); } };
