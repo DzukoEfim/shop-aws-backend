@@ -6,6 +6,10 @@ import { ImportProductLambda, ImportFileParserLambda } from './lambdas'
 import { ImportBucket } from './s3';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3n from 'aws-cdk-lib/aws-s3-notifications';
+import { CatalogItemsQueue } from './sqs';
+import { CatalogBatchProcessLambda } from './lambdas/catalogBatchProcess';
+import * as eventSources from 'aws-cdk-lib/aws-lambda-event-sources';
+import { NotificationTopic } from './sns';
 
 export class ImportServiceStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -34,6 +38,8 @@ export class ImportServiceStack extends cdk.Stack {
     const productApiGateway = new ImportProductsApiGateway(this, 'import-products-api-gateway');
     const bucket = new ImportBucket(this, 'import-products-bucket', { allowedOrigins: [allowOrigin], createUploadedPrefixObject: true })
     const importProductLambda = new ImportProductLambda(this, 'import-products-lambda', { bucket: bucket.bucket })
+    const catalogItemsQueue = new CatalogItemsQueue(this, 'catalog-items-queue');
+    const notificationTopic = new NotificationTopic(this, 'email-notificaton-topic', { email: 'dzukoefim@gmail.com', secondaryEmail: 'sirpretzelthefirst@gmail.com' });
 
     const getImportProductsFileLambdaIntegration = new apigateway.LambdaIntegration(importProductLambda.fn, {
       proxy: false,
@@ -76,14 +82,18 @@ export class ImportServiceStack extends cdk.Stack {
     });
 
 
-    const importFileParserLambda = new ImportFileParserLambda(this, 'import-file-parser-lambda', { bucket: bucket.bucket })
+    const importFileParserLambda = new ImportFileParserLambda(this, 'import-file-parser-lambda', { bucket: bucket.bucket, queue: catalogItemsQueue.queue })
+    
     bucket.bucket.addEventNotification(
       s3.EventType.OBJECT_CREATED,
       new s3n.LambdaDestination(importFileParserLambda.fn),
       { prefix: 'uploaded/' }
     );
-    bucket.bucket.grantDelete(importFileParserLambda.fn);
-    bucket.bucket.grantPut(importFileParserLambda.fn);
-    bucket.bucket.grantRead(importFileParserLambda.fn);
+
+    const catalogBatchProcessLambda = new CatalogBatchProcessLambda(this, 'catalog-batch-process-lambda', { topic: notificationTopic.topic });
+    catalogBatchProcessLambda.fn.addEventSource(new eventSources.SqsEventSource(catalogItemsQueue.queue, {
+      batchSize: 5
+    }));
+
   }
 }

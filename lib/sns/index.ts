@@ -1,0 +1,1 @@
+export { NotificationTopic } from './createProductTopic';
