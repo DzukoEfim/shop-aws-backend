@@ -2,7 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { ImportProductsApiGateway } from './api-gateway';
 import * as apigateway from "aws-cdk-lib/aws-apigateway";
-import { ImportProductLambda, ImportFileParserLambda } from './lambdas'
+import { ImportProductLambda, ImportFileParserLambda, BasicAuthorizer } from './lambdas'
 import { ImportBucket } from './s3';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3n from 'aws-cdk-lib/aws-s3-notifications';
@@ -10,6 +10,7 @@ import { CatalogItemsQueue } from './sqs';
 import { CatalogBatchProcessLambda } from './lambdas/catalogBatchProcess';
 import * as eventSources from 'aws-cdk-lib/aws-lambda-event-sources';
 import { NotificationTopic } from './sns';
+import { IdentitySource, TokenAuthorizer } from 'aws-cdk-lib/aws-apigateway';
 
 export class ImportServiceStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -39,7 +40,7 @@ export class ImportServiceStack extends cdk.Stack {
     const bucket = new ImportBucket(this, 'import-products-bucket', { allowedOrigins: [allowOrigin], createUploadedPrefixObject: true })
     const importProductLambda = new ImportProductLambda(this, 'import-products-lambda', { bucket: bucket.bucket })
     const catalogItemsQueue = new CatalogItemsQueue(this, 'catalog-items-queue');
-    const notificationTopic = new NotificationTopic(this, 'email-notificaton-topic', { email: 'dzukoefim@gmail.com', secondaryEmail: 'sirpretzelthefirst@gmail.com' });
+    const notificationTopic = new NotificationTopic(this, 'email-notificaton-topic');
 
     const getImportProductsFileLambdaIntegration = new apigateway.LambdaIntegration(importProductLambda.fn, {
       proxy: false,
@@ -73,7 +74,17 @@ export class ImportServiceStack extends cdk.Stack {
       allowOrigins: [allowOrigin],
       allowMethods: ['GET'],
     });
-    getProductsListResource.addMethod('GET', getImportProductsFileLambdaIntegration, { methodResponses });
+
+    const basicAuthorizer = new TokenAuthorizer(this, 'basic-authorizer', {
+      handler: new BasicAuthorizer(this, 'basic-authorizer-lambda').fn,
+      identitySource: IdentitySource.header('Authorization'),
+      resultsCacheTtl: cdk.Duration.seconds(0)
+    });
+
+    getProductsListResource.addMethod('GET', getImportProductsFileLambdaIntegration, { 
+      methodResponses,
+      authorizer: basicAuthorizer,
+    });
 
     const singleProductResource = getProductsListResource.addResource('{product_id}');
     singleProductResource.addCorsPreflight({ 

@@ -10,7 +10,7 @@ export interface NotificationTopicProps {
 export class NotificationTopic extends Construct {
   public readonly topic: sns.Topic;
 
-  constructor(scope: Construct, id: string, props?: NotificationTopicProps) {
+  constructor(scope: Construct, id: string, props: NotificationTopicProps = { email: 'dzukoefim@gmail.com', secondaryEmail: '' }) {
     super(scope, id);
 
     this.topic = new sns.Topic(this, "create-product-topic", {
