@@ -20,8 +20,6 @@ export class BasicAuthorizer extends Construct {
       }
     }
 
-    console.log(environment);
-
     this.fn = new lambda.Function(this, 'basic-authorizer-lambda', {
       runtime: lambda.Runtime.NODEJS_20_X,
       memorySize: 1024,
