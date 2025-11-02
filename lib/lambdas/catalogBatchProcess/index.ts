@@ -1,0 +1,1 @@
+export { CatalogBatchProcessLambda } from './catalogBatchProcess';

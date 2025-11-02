@@ -1,0 +1,1 @@
+export { CatalogItemsQueue } from './catalogItemsQueue';

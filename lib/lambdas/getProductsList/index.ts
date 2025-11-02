@@ -1,0 +1,1 @@
+export { GetProductsListLambda } from './getProductsList';

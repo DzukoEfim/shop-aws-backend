@@ -1,0 +1,1 @@
+export { CreateProductLambda } from './createProduct';
